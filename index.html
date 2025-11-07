@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Повернення тонусу — 14 днів</title>
+<style>
+:root{--bg:#071227;--card:#0f1724;--muted:#93a4b8;--accent:#7c3aed;--accent-2:#34d399;--glass:rgba(255,255,255,0.03);--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial;color:#e6eef8;background:linear-gradient(180deg,#071227,#071222 60%,#000);} 
+.app{max-width:1100px;margin:0 auto;     min-height: calc(100vh - 2rem);}
+.header{position:fixed;top:0;left:0;right:0;height:72px;background:linear-gradient(180deg,rgba(15,23,36,0.95),rgba(7,12,34,0.95));backdrop-filter:blur(6px);display:flex;align-items:center;gap:16px;padding:0 18px;z-index:60;border-bottom:1px solid rgba(255,255,255,0.03)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#4f46e5);display:flex;align-items:center;justify-content:center;font-weight:700;color:white}
+.title{font-size:1.05rem;font-weight:700}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.menu-btn{background:transparent;border:0;color:var(--muted);font-size:22px;padding:8px;border-radius:10px;cursor:pointer}
+.clear-btn{background:transparent;border:1px solid rgba(255,255,255,0.05);color:var(--muted);padding:8px 12px;border-radius:10px;cursor:pointer}
+.container{display:grid;grid-template-columns: 1fr;gap:18px;padding:92px 16px 40px}
+@media(min-width:900px){.container{grid-template-columns:260px 1fr;padding-left:20px;padding-right:20px}
+.menu-btn{display: none;}
+
+}
+@media(max-width:900px){
+.sidebar{display:none;}
+    .sidebar.open {
+        display: block;
+        position: fixed;
+        width: 80vw;
+        min-width: 290px;
+    }
+}
+.sidebar{/*position:fixed;*/top:72px;bottom:0;width:260px;background:linear-gradient(180deg,rgba(15,23,36,0.98),rgba(10,16,30,0.95));padding:14px;overflow:auto;transform:translateX(-8px);z-index:50;border-right:1px solid rgba(255,255,255,0.02)}
+.sidebar.hidden{display:none}
+.day-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:10px;background:transparent;border:0;color:var(--muted);cursor:pointer;text-align:left}
+.day-btn:hover{background:rgba(124,58,237,0.08);color:#fff}
+.day-btn.active{background:linear-gradient(90deg,var(--accent),#5b21b6);color:white}
+.progress{height:8px;background:#08121e;border-radius:999px;overflow:hidden;margin-top:10px}
+.progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0%}
+.main{padding:10px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:12px;padding:18px;margin-bottom:16px;border:1px solid rgba(255,255,255,0.03)}
+.card h2{margin:0 0 8px;font-size:1.25rem}
+.section-title{font-weight:700;margin:0 0 10px;color:#dbeafe}
+.item{background:rgba(255,255,255,0.02);padding:10px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.item .left{display:flex;flex-direction:column}
+.item .name{font-weight:600}
+.item .meta{color:var(--muted);font-size:0.9rem}
+.btn{background:var(--accent);color:white;padding:8px 12px;border-radius:10px;border:0;cursor:pointer}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);padding:8px 10px;border-radius:8px}
+.timer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.timer-display{font-size:1.4rem;font-weight:700;padding:12px 18px;border-radius:12px;background:rgba(255,255,255,0.02)}
+.controls{display:flex;gap:8px;align-items:center;
+    flex-wrap: wrap;}
+.input{background:#071227;border:1px solid rgba(255,255,255,0.03);padding:8px;border-radius:8px;color:var(--muted);width:96px;text-align:center}
+.footer-note{color:var(--muted);font-size:0.9rem}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:70}
+.overlay.show{display:flex}
+.modal{background:var(--card);padding:18px;border-radius:12px;width:92%;max-width:680px;border:1px solid rgba(255,255,255,0.03)}
+.modal h3{margin:0 0 10px}
+.modal p{color:var(--muted);line-height:1.4}
+.modal-close{background:#111827;color:#fff;padding:8px 12px;border-radius:10px;border:0;cursor:pointer;margin-top:12px}
+.check{width:14px;height:14px;border-radius:3px;border:1px solid rgba(255,255,255,0.06);display:inline-block;margin-right:8px}
+.completed{background:linear-gradient(90deg,#10b981,#059669)}
+span.check.completed::after {
+    position: relative;
+    display: block;
+    top: -4px;
+    left: 1px;
+    content: "✓";
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="brand"><div class="logo">PT</div><div class="title">Повернення тонусу — 14 днів</div></div>
+    <div class="header-right">
+      <button id="clearBtn" class="clear-btn">Очистити дані</button>
+      <button id="menuToggle" class="menu-btn" aria-label="меню">☰</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <aside id="sidebar" class="sidebar" role="navigation"></aside>
+    <main class="main">
+      <div id="content"></div>
+      <div class="footer-note">Програма загальна — при гострому болі припиніть і зверніться до фахівця.</div>
+    </main>
+  </div>
+</div>
+
+<div id="overlay" class="overlay"><div class="modal" role="dialog" aria-modal="true"><h3 id="modalTitle">Заголовок</h3><div id="modalBody"></div><button id="closeModalBtn" class="modal-close">Закрити</button></div></div>
+
+<script>
+// Full 14-day program structured per-day as requested
+const PROGRAM = [
+  // Day 1
+  {day:1,
+   warmup:[
+     {name:'Колові рухи шиєю',sets:1,time:'30с',desc:'Повільно обертайте голову у всі боки, без ривків.'},
+     {name:'Обертання плечима',sets:1,time:'30с',desc:'Обертайте плечима вперед-назад, контролюючи рух.'},
+     {name:'Марш на місці',sets:1,time:'90с',desc:'Піднімай коліна у середньому темпі, працюй руками.'}
+   ],
+   workout:[
+     {name:'Присідання',sets:'3×12-15',time:'к-ть/45с',desc:'Стопи на ширині плечей, спина пряма, опускайтесь назад.'},
+     {name:'Місток',sets:'3×12-15',time:'по підходу/40-50с',desc:'Ляжте, підніміть таз, стисніть сідниці у верхній точці.'},
+     {name:'Планка на передпліччях',sets:'3×20-40с',time:'утримання',desc:'Лікті під плечима, тіло в лінію, не прогинатись.'}
+   ],
+   stretch:[
+     {name:'Нахил вперед сидячи',sets:1,time:'30с',desc:'Сядьте, витягніть ноги, нахиліться до носків.'},
+     {name:'Розтягнення грудей',sets:1,time:'30с',desc:'Поставте руку на косяк дверей, поверніть корпус.'}
+   ]},
+  // Day 2
+  {day:2,
+   warmup:[{name:'Колові рухи колінами',sets:1,time:'30с',desc:'Виконуйте повільні колові рухи колінами.'},{name:'Махи ногами',sets:1,time:'30с',desc:'Махи вперед-назад кожною ногою.'}],
+   workout:[{name:'Випади назад',sets:'3×8-10/нога',time:'к-ть/40-50с',desc:'Крок назад, переднє коліно під 90⁰, тримайте корпус прямо.'},{name:'Підйоми колін стоячи',sets:'3×30с',time:'30с',desc:'Інтенсивно піднімайте коліна, активно працюйте руками.'}],
+   stretch:[{name:'Розтяжка квадрицепса',sets:1,time:'30с',desc:'Стоячи, потягніть п’яту до сідниці.'},{name:'Розтяжка литок',sets:1,time:'30с',desc:'П’ята на підлозі, нога назад, нахил вперед.'}]},
+  // Day 3
+  {day:3,
+   warmup:[{name:'Легка прогулянка або хода на місці',sets:1,time:'10хв',desc:'Розігрійте серце, ровомірно дихайте.'}],
+   workout:[],
+   stretch:[{name:'Кішка-корова',sets:3,time:'1хв',desc:'На четвереньках, прогин і округлення спини.'},{name:'Поза дитини',sets:2,time:'30-60с',desc:'Розслаблення спини і плечей.'}]},
+  // Day 4
+  {day:4,
+   warmup:[{name:'Колові рухи плечима',sets:1,time:'30с',desc:'Обертайте плечима уперед/назад.'},{name:'Нахили таза',sets:1,time:'30с',desc:'Стоячи, робіть помірні нахили таза.'}],
+   workout:[{name:'Супермен',sets:'3×10-12',time:'к-ть/30-40с',desc:'Лежачи на животі, підніміть руки і ноги одночасно.'},{name:'Пташка (Bird dog)',sets:'3×8-12/бік',time:'утримання 2-3с',desc:'На четвереньках, витягніть протилежну руку і ногу, тримайте стабільно.'}],
+   stretch:[{name:'Скручування лежачи',sets:2,time:'30с',desc:'Сидячи або лежачи – поворот сидячий для попереку.'},{name:'Розтягнення грудей',sets:1,time:'30с',desc:'Розкрийте груди руками, тягніть плечі назад.'}]},
+  // Day 5
+  {day:5,
+   warmup:[{name:'Марш на місці',sets:1,time:'2х1х хв',desc:'Поступово нарощуйте темп; робіть 2 інтервали по хвилині.'}],
+   workout:[{name:'Підйоми колін інтервально',sets:'3×30с',time:'30с',desc:'Швидкий темп, працюйте руками.'},{name:'Присідання з витягом рук',sets:'3×12',time:'к-ть/45с',desc:'Поєднуйте присідання з підйомом рук вгору.'}],
+   stretch:[{name:'Литки',sets:1,time:'30с',desc:'Стій біля стіни, тягніть литку назад.'}]},
+  // Day 6
+  {day:6,
+   warmup:[{name:'Кругова розминка суглобів',sets:1,time:'5хв',desc:'Легкі рухи для всіх суглобів.'}],
+   workout:[],
+   stretch:[{name:'Повна розтяжка: наголос на стегна і спину',sets:1,time:'20-30хв',desc:'Поступова статична розтяжка всіх великих груп м’язів.'}]},
+  // Day 7
+  {day:7,
+   warmup:[{name:'Прогулянка',sets:1,time:'20-40хв',desc:'Легка активність для відновлення.'}],
+   workout:[],
+   stretch:[]},
+  // Week 2 — Day 8 (progression of Day1)
+  {day:8,
+   warmup:[{name:'Колові рухи шиєю + плечима',sets:1,time:'40с',desc:'Додайте трохи обсягу руху.'},{name:'Активні випрямлення',sets:1,time:'1хв',desc:'М’які випрямлення корпусу'}],
+   workout:[{name:'Присідання з паузою',sets:'3×12-15',time:'к-ть/45-60с',desc:'Затримка 2-3с внизу; збільшити контроль.'},{name:'Місток — однією ногою (прогресія)',sets:'3×8-10/нога',time:'к-ть/30-40с',desc:'Працюйте по черзі, більш інтенсивно.'},{name:'Планка + підйоми ноги',sets:'3×30-45с',time:'утримання',desc:'Планка з підйомом ноги по черзі для стабільності.'}],
+   stretch:[{name:'Глибока розтяжка квадрицепса',sets:1,time:'30-45с',desc:'Додайте кілька секунд для кожної ноги.'}]},
+  // Day 9
+  {day:9,
+   warmup:[{name:'Повороти корпусу стоячи',sets:1,time:'40с',desc:'Помірні повороти тулуба з руквими махами.'},{name:'Підйом колін/ходьба',sets:1,time:'1хв',desc:'Активуйте кардіо систему.'}],
+   workout:[{name:'Випади назад з кроком',sets:'3×10-12/нога',time:'к-ть/45с',desc:'Збільшити амплітуду, тримати корпус прямо.'},{name:'Супермен',sets:'3×12-15',time:'к-ть/30-40с',desc:'Додавайте утримання 2-3с.'}],
+   stretch:[{name:'Розтяжка згиначів стегна',sets:1,time:'30-40с',desc:'Випад і легке прогинання таза вперед.'}]},
+  // Day 10
+  {day:10,
+   warmup:[{name:'Кішка-корова',sets:2,time:'1хв',desc:'Повільні мобілізаційні рухи для хребта.'},{name:'Підйоми колін спокійно',sets:1,time:'1хв',desc:'Поступово підвищуйте темп.'}],
+   workout:[{name:'Присідання з невеликою вагою',sets:'3×12',time:'к-ть/45с',desc:'Якщо є вага — використовуйте невеликий рюкзак.'},{name:'Планка бічна',sets:'3×20-30с/бік',time:'утримання',desc:'Зміцнення косих м’язів корпуса.'}],
+   stretch:[{name:'Розтяжка грудей у дверному проймі',sets:1,time:'30с',desc:'Рука на косяк, повертайте тулуб у протилежну сторону.'}]},
+  // Day 11
+  {day:11,
+   warmup:[{name:'Колові рухи плечима і рук',sets:1,time:'40с',desc:'Розігрів плечового пояса.'}],
+   workout:[{name:'Супермен + підйом',sets:'3×12',time:'к-ть/30-40с',desc:'Робіть контрольований підйом рук/ніг.'},{name:'Пташка (Bird dog) повільно',sets:'3×10/бік',time:'утримання 3-4с',desc:'Плавні, контролювані рухи.'}],
+   stretch:[{name:'Нахил стоячи для низу спини',sets:1,time:'30с',desc:'Руки до ніг, розслабте спину.'}]},
+  // Day 12
+  {day:12,
+   warmup:[{name:'Стік-інтервали легкі',sets:1,time:'2х1х хв',desc:'20-30с інтенсивно, 30с відпочинку.'}],
+   workout:[{name:'Інтервальний цикл (високо/низько)',sets:'4 раунди',time:'30с робота/20с відпочинку',desc:'Чередуйте підйоми колін/швидкі кроки/повільні присідання.'}],
+   stretch:[{name:'Легка розтяжка перед/після інтервалу',sets:1,time:'5-10хв',desc:'Динамічна і статична розтяжка.'}]},
+  // Day 13
+  {day:13,
+   warmup:[{name:'Рухлива розминка 5 хв',sets:1,time:'5хв',desc:'Легкі рухи для всього тіла.'}],
+   workout:[{name:'Легкі функціональні вправи',sets:'3 серії',time:'впр. по 30-45с',desc:'Комбінації присідань, випадів, планок.'}],
+   stretch:[{name:'Глибока статична розтяжка',sets:1,time:'30-45с/позиція',desc:'Фокус на згиначі стегна і грудні м’язи.'}]},
+  // Day 14
+  {day:14,
+   warmup:[{name:'Легка ходьба',sets:1,time:'5-10хв',desc:'Підготуйте організм до легкого контрольного дня.'}],
+   workout:[{name:'Тестовий цикл: присідання, планка, місток',sets:'2 кола',time:'з помірним темпом',desc:'Оцініть самопочуття і обсяг.'}],
+   stretch:[{name:'Повна розтяжка',sets:1,time:'15-20хв',desc:'Розслаблення і відновлення.'}]}
+];
+
+// UI + state
+const sidebar = document.getElementById('sidebar');
+const content = document.getElementById('content');
+const overlay = document.getElementById('overlay');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+const menuToggle = document.getElementById('menuToggle');
+const clearBtn = document.getElementById('clearBtn');
+
+let state = {dayIndex:0,completed:{} };
+
+// load saved
+try{const s=localStorage.getItem('tw_state'); if(s) state=JSON.parse(s);}catch(e){console.warn(e)}
+
+function saveState(){localStorage.setItem('tw_state',JSON.stringify(state))}
+
+function renderSidebar(){sidebar.innerHTML='';
+  const header=document.createElement('div');header.style.marginBottom='8px';header.innerHTML=`<div style="font-weight:700;color:#c7d2fe;margin-bottom:6px">Дні програми</div>`;sidebar.appendChild(header);
+  PROGRAM.forEach((d,i)=>{
+    const btn=document.createElement('button');btn.className='day-btn';btn.textContent=`День ${d.day}`;
+    if(state.dayIndex===i) btn.classList.add('active');
+    btn.onclick=()=>{state.dayIndex=i;saveState();render();closeSidebar();}
+    const chk=document.createElement('span');chk.className='check';if(state.completed[d.day]) chk.classList.add('completed');btn.prepend(chk);
+    sidebar.appendChild(btn);
+  });
+  const prog=document.createElement('div');prog.className='progress';const inner=document.createElement('i');inner.style.width = progressPercent() + '%';prog.appendChild(inner);sidebar.appendChild(prog);
+}
+function progressPercent(){const total=PROGRAM.length;const done=Object.values(state.completed).filter(Boolean).length;return Math.round((done/total)*100)}
+
+function render(){renderSidebar();renderDay();}
+
+function renderDay(){const day=PROGRAM[state.dayIndex];
+  content.innerHTML='';
+  // header card
+  const top=document.createElement('div');top.className='card';top.innerHTML=`<h2>День ${day.day}</h2><div style="color:var(--muted);margin-top:6px">Тиждень ${day.day>7?2:1} — ${day.day>7?'прогресія':'базовий'}</div>`;
+  content.appendChild(top);
+
+  // Warmup
+  const warmCard=document.createElement('div');warmCard.className='card';warmCard.innerHTML='<div class="section-title">Розминка</div>';
+  day.warmup.forEach(w=>{const it=document.createElement('div');it.className='item';it.innerHTML=`<div class="left"><div class="name">${w.name}</div><div class="meta">${w.sets} • ${w.time}</div></div><div><button class="btn">Опис</button></div>`;it.querySelector('button').onclick=()=>openModal(w);warmCard.appendChild(it)});
+  content.appendChild(warmCard);
+
+  // Workout
+  const workCard=document.createElement('div');workCard.className='card';workCard.innerHTML='<div class="section-title">Тренування</div>';
+  if(day.workout.length===0){workCard.innerHTML+='<div class="meta">Сьогодні фокус на мобільності або відновленні.</div>'}
+  day.workout.forEach(w=>{const it=document.createElement('div');it.className='item';it.innerHTML=`<div class="left"><div class="name">${w.name}</div><div class="meta">${w.sets} • ${w.time}</div></div><div><button class="btn">Опис</button></div>`;it.querySelector('button').onclick=()=>openModal(w);workCard.appendChild(it)});
+  content.appendChild(workCard);
+
+  // Stretch
+  const stretchCard=document.createElement('div');stretchCard.className='card';stretchCard.innerHTML='<div class="section-title">Розтяжка / заминка</div>';
+  if(day.stretch.length===0) stretchCard.innerHTML+='<div class="meta">Немає конкретних вправ — робіть м’яку розтяжку.</div>'
+  day.stretch.forEach(s=>{const it=document.createElement('div');it.className='item';it.innerHTML=`<div class="left"><div class="name">${s.name}</div><div class="meta">${s.sets} • ${s.time}</div></div><div><button class="btn">Опис</button></div>`;it.querySelector('button').onclick=()=>openModal(s);stretchCard.appendChild(it)});
+  content.appendChild(stretchCard);
+
+  // Timer card
+  const timerCard=document.createElement('div');timerCard.className='card';
+  timerCard.innerHTML=`<div class="section-title">Інтервальний таймер</div>
+    <div class="timer"><div id="timerDisplay" class="timer-display">Готово</div>
+    <div class="controls"><input id="rounds" class="input" type="number" min="1" value="1"><div style="color:var(--muted);align-self:center">Раунди</div>
+    <input id="work" class="input" type="number" min="5" value="45"><div style="color:var(--muted);align-self:center">Робота (s)</div>
+    <input id="rest" class="input" type="number" min="0" value="30"><div style="color:var(--muted);align-self:center">Відпочинок (s)</div>
+    <button id="startTimer" class="btn">Старт</button><button id="stopTimer" class="btn btn-ghost">Стоп</button></div></div>`;
+  content.appendChild(timerCard);
+
+  // Mark done
+  const doneCard=document.createElement('div');doneCard.className='card';
+  const doneBtn=document.createElement('button');doneBtn.className='btn';doneBtn.textContent = state.completed[day.day] ? 'День виконано — зняти відмітку' : 'Позначити день як виконаний';
+  doneBtn.onclick = ()=>{state.completed[day.day]=!state.completed[day.day];saveState();render();};
+  doneCard.appendChild(doneBtn);
+  content.appendChild(doneCard);
+
+  // Hook timer buttons
+  document.getElementById('startTimer').onclick = startTimer;
+  document.getElementById('stopTimer').onclick = stopTimer;
+}
+
+// Modal
+function openModal(item){overlay.classList.add('show');modalTitle.textContent = item.name;modalBody.innerHTML = `<p style="color:var(--muted)">${item.desc}</p>`;}
+function closeModal(){overlay.classList.remove('show');}
+
+document.getElementById('closeModalBtn').onclick = closeModal;
+// close on overlay click
+document.getElementById('overlay').addEventListener('click',(e)=>{if(e.target.id==='overlay') closeModal();});
+
+// Sidebar toggle
+menuToggle.onclick = ()=>{document.getElementById('sidebar').classList.toggle('open')};
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open')}
+// close sidebar by clicking outside
+document.addEventListener('click', (e)=>{
+  const sb = document.getElementById('sidebar');
+  if(sb.classList.contains('open') && !sb.contains(e.target) && e.target !== menuToggle){ sb.classList.remove('open'); }
+});
+
+// Timer implementation with generated sounds
+let timerInterval=null;let timerState={round:1,isWork:true,timeLeft:0};
+function startTimer(){if(timerInterval) clearInterval(timerInterval);
+  const rounds = parseInt(document.getElementById('rounds').value)||1;
+  const work = parseInt(document.getElementById('work').value)||30;
+  const rest = parseInt(document.getElementById('rest').value)||15;
+  timerState = {round:1,isWork:true,timeLeft:work,rounds,work,rest};
+  updateTimerDisplay();playTickStart();
+  timerInterval = setInterval(()=>{
+    timerState.timeLeft -= 1;
+    if(timerState.isWork){
+    playSecW();
+    }else{
+      playSecR();
+    }
+    if(timerState.timeLeft <= 0){
+      if(timerState.isWork){ // switch to rest
+        timerState.isWork = false; timerState.timeLeft = rest; playRestBeep();
+      } else { // finished rest
+        timerState.round++;
+        if(timerState.round > rounds){ clearInterval(timerInterval); timerInterval = null; document.getElementById('timerDisplay').textContent = 'Завершено'; playEnd(); return; }
+        timerState.isWork = true; timerState.timeLeft = work; playTickStart();
+      }
+    }
+    updateTimerDisplay();
+  },1000);
+}
+function stopTimer(){ if(timerInterval){ clearInterval(timerInterval); timerInterval=null; document.getElementById('timerDisplay').textContent='Зупинено'; playStop(); } }
+function updateTimerDisplay(){ const el = document.getElementById('timerDisplay'); el.textContent = `Раунд ${timerState.round}/${timerState.rounds} — ${timerState.isWork?'Робота':'Відпочинок'}: ${timerState.timeLeft}s`; }
+
+// Simple WebAudio beeps (no external files)
+function makeTone(freq,dur, type='sine'){ try{const C = window.AudioContext || window.webkitAudioContext; const ctx = new C(); const o = ctx.createOscillator(); const g = ctx.createGain(); o.type = type; o.frequency.value = freq; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.001); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur/1000); o.stop(ctx.currentTime + dur/1000); }catch(e){console.warn('Audio not available',e);} }
+function playTickStart(){ makeTone(880,1020,'triangle'); }
+function playRestBeep(){ makeTone(440,200); }
+function playEnd(){ makeTone(520,500,'triangle'); }
+function playStop(){ makeTone(220,120); }
+function playSecW(){makeTone(400,400);}
+function playSecR(){makeTone(900,200);}
+
+// clear data
+clearBtn.onclick = ()=>{ if(confirm('Видалити збережені відмітки та налаштування?')){ state = {dayIndex:0,completed:{}}; saveState(); render(); }}
+
+// init
+render();
+
+</script>
+</body>
+</html>
